@@ -1,5 +1,5 @@
 import { Route, useParams } from "@solidjs/router"
-import { createMemo, lazy, Show, Suspense, type ParentProps } from "solid-js"
+import { createMemo, lazy, Show, Suspense, type ParentProps, type Component } from "solid-js"
 import { AutomationSourceProvider } from "@/automations/source"
 import { Home } from "@/home/route"
 import { ServerProvider } from "@/runtime/server/current"
@@ -35,9 +35,7 @@ const ConnectServerScreen = lazy(() =>
 // The dev server and Beta only. Both are fixed at build time, so other builds, prod included, drop the import and never
 // contain the lab, its pages or knobs. Beta loads it as its own chunk, only when /components opens.
 const Lab =
-  import.meta.env.DEV || import.meta.env.VITE_OPENCODE_CHANNEL === "beta"
-    ? lazy(() => import("@/lab/lab"))
-    : undefined
+  import.meta.env.DEV || import.meta.env.VITE_OPENCODE_CHANNEL === "beta" ? lazy(() => import("@/lab/lab")) : undefined
 
 const TargetSessionRouteContent = lazy(() =>
   loadSessionRoute().then((module) => ({ default: module.TargetSessionRouteContent })),
@@ -58,10 +56,11 @@ export function preloadRoute(url: string) {
   return Promise.resolve()
 }
 
-export function AppRoutes() {
+export function AppRoutes(props: { hub?: Component }) {
   return (
     <Route component={AppLayout}>
       <Route path="/" component={Home} />
+      {props.hub && <Route path="/hub" component={props.hub} />}
       <Route path="/automations" component={AutomationsScreen} />
       <Route path="/settings" component={SettingsScreen} />
       <Route

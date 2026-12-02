@@ -17,6 +17,7 @@ import {
   onCleanup,
   onMount,
   type ParentProps,
+  Show,
 } from "solid-js"
 import { Dynamic } from "solid-js/web"
 import { CommandProvider } from "@/shell/commands/command"
@@ -107,6 +108,8 @@ export function AppInterface(props: {
   canonicalLocalServer?: ServerConnection.Key
   servers?: Array<ServerConnection.Any>
   router?: Component<BaseRouterProps>
+  presentation?: Component<ParentProps>
+  hub?: Component
 }) {
   // The visual layout lives in the router root so it remains mounted across
   // route changes. Draft and session routes override only their server-bound data
@@ -120,7 +123,9 @@ export function AppInterface(props: {
             <DesktopCommands />
             <VoiceProvider>
               {props.children}
-              {rootProps.children}
+              <Show when={props.presentation} fallback={rootProps.children}>
+                {(presentation) => <Dynamic component={presentation()}>{rootProps.children}</Dynamic>}
+              </Show>
               <VoiceOverlay />
             </VoiceProvider>
             <KeySequenceHint />
@@ -134,7 +139,7 @@ export function AppInterface(props: {
     <ServersProvider canonicalLocalServer={props.canonicalLocalServer} servers={props.servers}>
       <SettingsProvider>
         <Dynamic component={props.router ?? baseRouter ?? Router} root={Root}>
-          <AppRoutes />
+          <AppRoutes hub={props.hub} />
         </Dynamic>
       </SettingsProvider>
     </ServersProvider>
