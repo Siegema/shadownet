@@ -14,6 +14,7 @@ import zh from "@/runtime/i18n/zh"
 import { authFromToken } from "@/runtime/server/api"
 import pkg from "../package.json"
 import { ServerConnection } from "@/runtime/server/registry"
+import { uiEntry } from "@/ui-entry"
 
 const getLocale = () => {
   if (typeof navigator === "undefined") return "en" as const
@@ -106,6 +107,8 @@ if (root instanceof HTMLElement && root.dataset.opencodeMounted === undefined) {
             <AppInterface
               canonicalLocalServer={server ? ServerConnection.key(server) : undefined}
               servers={server ? [server] : []}
+              presentation={uiEntry.presentation}
+              hub={uiEntry.hubEnabled ? uiEntry.hub : undefined}
             >
               <KeyboardInsets />
               {standalone && <PwaRoutePersistence />}
